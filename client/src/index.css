@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+
+/*
+ * Stockroom — design tokens
+ *
+ * The subject is a parts store for an electrical engineering firm, so the
+ * language is test-equipment rather than SaaS dashboard: a dark instrument
+ * "case" for the chrome, a cool paper ground for the worksheet, and every
+ * number set in a monospace face with tabular figures, because part numbers
+ * and quantities are read in columns.
+ */
+@theme {
+  /* Ink — the instrument case. */
+  --color-ink-900: #0b131c;
+  --color-ink-800: #0e1621;
+  --color-ink-700: #172433;
+  --color-ink-600: #24374a;
+  --color-ink-400: #64798f;
+  --color-ink-300: #93a6b8;
+
+  /* Paper — the worksheet. */
+  --color-paper: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-rule: #dde3ea;
+  --color-rule-strong: #c3ccd7;
+
+  /* Signal — actions. A technical teal, kept for interactive elements only. */
+  --color-signal-50: #e6f4f5;
+  --color-signal-100: #c2e4e7;
+  --color-signal-500: #0e7c86;
+  --color-signal-600: #0b646d;
+  --color-signal-700: #084c53;
+
+  /* Stock states. Used as small marks, never as large fills. */
+  --color-stock-ok: #157f4a;
+  --color-stock-ok-soft: #e7f4ec;
+  --color-stock-low: #a25c04;
+  --color-stock-low-soft: #fdf3e3;
+  --color-stock-out: #b42318;
+  --color-stock-out-soft: #fdeceb;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --radius-card: 0.625rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink-800);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Quantities must line up column-to-column to be scannable. */
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+
+  /* Instrument-panel micro-label, used for column heads and field labels. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-ink-400);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal-500);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+@layer utilities {
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .animate-overlay-in {
+    animation: overlay-in 140ms ease-out;
+  }
+
+  .animate-dialog-in {
+    animation: dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .animate-toast-in {
+    animation: toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
