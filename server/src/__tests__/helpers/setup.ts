@@ -4,6 +4,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { createApp } from '../../app.js';
+import { AuditLog } from '../../models/AuditLog.js';
+import { Order } from '../../models/Order.js';
 import { Product } from '../../models/Product.js';
 import { User } from '../../models/User.js';
 
@@ -21,13 +23,18 @@ export function setupTestDb(): void {
 
     // Unique indexes are built asynchronously. Without this, the very first
     // duplicate-SKU test can race index creation and see a 201 instead of 409.
-    await Promise.all([User.init(), Product.init()]);
+    await Promise.all([User.init(), Product.init(), Order.init()]);
   });
 
   afterEach(async () => {
     // deleteMany rather than dropDatabase: it clears rows but keeps the indexes
     // built above, so uniqueness still holds in every test.
-    await Promise.all([User.deleteMany({}), Product.deleteMany({})]);
+    await Promise.all([
+      User.deleteMany({}),
+      Product.deleteMany({}),
+      Order.deleteMany({}),
+      AuditLog.deleteMany({}),
+    ]);
   });
 
   afterAll(async () => {

@@ -1,4 +1,6 @@
+import { NavLink } from 'react-router-dom';
 import { Button } from '../ui/Button';
+import { cn } from '../../lib/cn';
 import { useAuth } from '../../hooks/useAuth';
 
 /** First letters of the first and last word, e.g. "Demo Manager" → "DM". */
@@ -8,6 +10,11 @@ function initials(name: string): string {
   const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
   return (first + last).toUpperCase();
 }
+
+const NAV = [
+  { to: '/dashboard', label: 'Stock' },
+  { to: '/orders', label: 'Orders' },
+];
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -29,6 +36,25 @@ export function Header() {
             <p className="mt-0.5 text-[0.6875rem] text-ink-300">Inventory management</p>
           </div>
         </div>
+
+        <nav className="ml-2 flex items-center gap-1 sm:ml-4" aria-label="Primary">
+          {NAV.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                cn(
+                  'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-white/10 text-white'
+                    : 'text-ink-300 hover:bg-white/5 hover:text-white',
+                )
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
 
         <div className="ml-auto flex items-center gap-3">
           {user && (

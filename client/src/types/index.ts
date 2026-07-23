@@ -42,6 +42,52 @@ export type ProductSort =
   | 'createdAt'
   | '-createdAt';
 
+export type OrderStatus = 'FULFILLED' | 'PARTIALLY_FULFILLED' | 'BACKORDERED';
+
+export interface OrderItem {
+  productId: string;
+  sku: string;
+  requestedQty: number;
+  fulfilledQty: number;
+  backorderedQty: number;
+}
+
+export interface Order {
+  id: string;
+  orderId: string;
+  status: OrderStatus;
+  items: OrderItem[];
+  totalItemsRequested: number;
+  totalItemsFulfilled: number;
+  totalItemsBackordered: number;
+  createdAt: string;
+}
+
+export type AuditAction = 'ORDER_CREATED' | 'STOCK_DEDUCTED' | 'ITEM_BACKORDERED';
+
+export interface AuditLogEntry {
+  id: string;
+  action: AuditAction;
+  details: {
+    sku?: string;
+    requestedQty?: number;
+    stockBefore?: number;
+    stockAfter?: number;
+    deductedQty?: number;
+    backorderedQty?: number;
+    status?: string;
+    totalItemsRequested?: number;
+    totalItemsFulfilled?: number;
+  };
+  timestamp: string;
+}
+
+/** A single line of a new order request. */
+export interface OrderLineInput {
+  sku: string;
+  quantity: number;
+}
+
 export interface AuthPayload {
   user: User;
   token: string;

@@ -3,6 +3,7 @@ import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { OrdersPage } from './pages/OrdersPage';
 import { SignupPage } from './pages/SignupPage';
 
 export function App() {
@@ -15,6 +16,7 @@ export function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />

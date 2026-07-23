@@ -18,7 +18,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
-.playwright-mcp/
 
 # Local Claude Code tooling config
 .claude/

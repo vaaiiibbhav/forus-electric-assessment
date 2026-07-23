@@ -1,7 +1,9 @@
 # Stockroom — Inventory Management
 
 Full-stack inventory manager. Users sign up, log in, and manage a private parts
-catalogue with SKU, quantity and category tracking, plus low-stock warnings.
+catalogue with SKU, quantity and category tracking, plus low-stock warnings — and
+place orders that draw down stock with **concurrency-safe, partial fulfillment** and
+a full audit trail.
 
 TypeScript end to end: **React (Vite) + Tailwind CSS v4** on the front, **Express 5 +
 Mongoose (MongoDB Atlas)** on the back, JWT auth with bcrypt-hashed passwords.
@@ -90,7 +92,7 @@ Run from the repository root:
 npm test
 ```
 
-48 integration tests drive the real Express app through supertest against
+71 integration tests drive the real Express app through supertest against
 **`mongodb-memory-server`** — no Atlas connection, credentials or network access
 needed, so they run on a clean checkout.
 
@@ -99,13 +101,15 @@ The first run downloads a small MongoDB binary (version pinned in
 in your home directory afterwards); later runs start in a second or two.
 
 They cover the auth flow (hashing, duplicate emails, bad credentials, token
-handling) and product CRUD, including the cases that matter most:
+handling), product CRUD, and order fulfillment, including the cases that matter most:
 
 - a password is never returned, and is stored as a bcrypt hash
 - login answers identically for an unknown email and a wrong password
 - a duplicate SKU is rejected for its owner but **accepted for a different user**
-- one user's products are invisible to another — `404`, not `403`, on read,
-  update and delete
+- one user's products and orders are invisible to another — `404`, not `403`
+- **no overselling under concurrency**: 15 orders racing for one SKU (90 units
+  requested, 40 in stock) fulfill exactly 40 — never 41, never a negative balance —
+  and per-SKU conservation holds when multi-item orders contend on two SKUs at once
 
 ---
 
@@ -157,6 +161,20 @@ server-side failure to the exact input that caused it.
 
 `PUT` takes a partial body, so adjusting stock is just `{ "quantity": 12 }`.
 
+### Orders — all routes require auth
+
+| Method | Route | Success | Failures |
+| --- | --- | --- | --- |
+| POST | `/orders` | `201` `{ order }` | `400` validation · `404` unknown SKU |
+| GET | `/orders` | `200` `{ orders, count }` | — |
+| GET | `/orders/:id` | `200` `{ order, auditLog }` | `404` |
+
+`POST /orders` takes `{ items: [{ sku, quantity }] }`. Each line is fulfilled as far
+as stock allows; the response reports `fulfilledQty` / `backorderedQty` per line and
+an overall `status` of `FULFILLED`, `PARTIALLY_FULFILLED`, or `BACKORDERED`. A repeated
+SKU is a `400` (ambiguous), and an unknown SKU is a `404`. `GET /orders/:id` returns
+the order plus its audit trail — the recorded stock-before/after of every deduction.
+
 ### Try it
 
 ```bash
@@ -170,6 +188,12 @@ TOKEN=$(curl -s -X POST http://localhost:5000/api/auth/signup \
 curl -s -X POST http://localhost:5000/api/products \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"sku":"ELC-1001","name":"ESP32 Module","quantity":6,"category":"Electronics","lowStockThreshold":40}'
+
+# Place an order for more than is in stock — 201, partially fulfilled
+curl -s -X POST http://localhost:5000/api/orders \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"items":[{"sku":"ELC-1001","quantity":10}]}'
+#  → fulfilledQty 6, backorderedQty 4, status "PARTIALLY_FULFILLED"
 
 # Without a token — 401
 curl -s -i -X POST http://localhost:5000/api/products \
@@ -198,6 +222,12 @@ SKUs are unique **per owner**, so two users can each stock `SKU-001`. Every quer
 filters on `userId`, and a product owned by someone else is reported as `404`
 rather than `403` — a `403` would confirm that the id exists.
 
+**Order** — `orderId` (a short `ORD-XXXXXXXX`), `userId`, `items` (each with
+`sku`, `requestedQty`, `fulfilledQty`, `backorderedQty`), `status`, and the request/
+fulfilled totals. **AuditLog** — one `ORDER_CREATED` summary plus a `STOCK_DEDUCTED`
+or `ITEM_BACKORDERED` entry per line, each carrying the stock level before and after,
+so every movement is traceable.
+
 ### Request pipeline
 
 ```
@@ -215,6 +245,44 @@ Validation runs before the controller, so controllers only ever see well-formed,
 fully typed input. One error handler maps `ApiError`, Mongo duplicate-key (11000),
 Mongoose validation and cast errors onto status codes; anything unrecognised
 becomes a generic `500` so internals never leak.
+
+### Concurrency-safe order fulfillment
+
+The order engine ([`server/src/services/order.service.ts`](server/src/services/order.service.ts))
+must never oversell when two orders race for the same SKU. It does this with **atomic
+conditional updates** — no transactions, no replica set:
+
+```ts
+// Full fulfillment: the { $gte } guard is the lock — it only matches, and only
+// decrements, when there is genuinely enough. MongoDB serializes writes to a
+// document, so two orders can never both pass this check.
+Product.findOneAndUpdate(
+  { _id, userId, quantity: { $gte: requestedQty } },
+  { $inc: { quantity: -requestedQty } },
+  { new: true },
+);
+
+// Partial: match only "some but not enough", claim all of it atomically, and the
+// pre-update doc tells us exactly how much we took.
+Product.findOneAndUpdate(
+  { _id, userId, quantity: { $gt: 0, $lt: requestedQty } },
+  { $set: { quantity: 0 } },
+  { returnDocument: 'before' },
+);
+```
+
+Why atomic updates rather than a transaction: for single-document stock decrement
+this is the canonical, most robust tool. It can't oversell, it needs no replica set
+(so the tests run on a standalone in-memory Mongo), and partial fulfillment is
+inherently per-item — there's no cross-item atomicity a transaction would buy. The
+trade-off is a small window: stock is deducted before the order and audit records are
+written, so a crash in between would leave stock reduced with no order. The audit
+write is best-effort (a failed audit never fails a committed order), and the window is
+milliseconds. A transaction would close it at the cost of a replica set.
+
+The proof is in the tests: 15 concurrent orders for one SKU (90 requested, 40 in
+stock) fulfill **exactly 40** — verified both in the suite and by firing real
+concurrent HTTP requests in the browser.
 
 ### Auth on the client
 
@@ -250,15 +318,19 @@ panel, the badge and the gauge can never disagree.
 
 ## Notes on scope
 
-Tier 1. The structure leaves room for the obvious next features without a refactor:
+**Tier 1** — auth, product CRUD, the low-stock dashboard.
+**Tier 2** — concurrency-safe order fulfillment with partial fulfillment and an audit
+trail (the `Orders` tab, the `/api/orders` routes, and the engine described above).
+
+The structure leaves room for the obvious next features without a refactor:
 
 | Next feature | Where it attaches |
 | --- | --- |
-| Pagination | `listProducts` in `server/src/services/product.service.ts` + `listProductsSchema` |
-| Stock movement history | New `StockMovement` model; write to it from `updateProduct` in the service |
+| Pagination | `listOrders` / `listProducts` in the services + a query schema |
+| Backorder resolution | An audit-log-driven job that re-runs `fulfillItem` for backordered lines when stock returns |
 | CSV import/export | New route + service; reuse `createProductSchema` per row |
 | Roles / teams | `protect` already loads the full user document, so a `requireRole` guard composes onto it |
-| Category as a collection | `category` is a plain string today; swapping in a ref only touches the model and service |
+| Idempotent orders | A client-supplied key on `POST /orders`, checked before deducting, to make retries safe |
 
 Deliberately left out: dark mode, refresh-token rotation, and rate limiting — all
-worth adding before this went to production, none of them Tier 1.
+worth adding before this went to production, neither Tier 1 nor Tier 2.
