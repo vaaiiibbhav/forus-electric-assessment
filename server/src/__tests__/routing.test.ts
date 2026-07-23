@@ -105,7 +105,7 @@ describe('vehicle rate lookup', () => {
     });
 
     const rates = await getVehicleRates();
-    expect(rates[0].type).toBe('DRONE');
+    expect(rates[0]!.type).toBe('DRONE');
   });
 });
 
