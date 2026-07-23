@@ -1,0 +1,40 @@
+- generic [ref=f4e2]:
+  - generic [ref=f4e3]:
+    - complementary [ref=f4e4]:
+      - generic [ref=f4e5]: Stockroom
+      - generic [ref=f4e13]:
+        - paragraph [ref=f4e14]: Every part measured against the point where you need to reorder it.
+        - paragraph [ref=f4e15]: Quantities alone don’t tell you much. Two hundred screws is plenty; two hundred controllers is a problem. Stockroom reads each part against its own reorder point.
+        - list [ref=f4e16]:
+          - listitem [ref=f4e17]:
+            - generic [ref=f4e18]: M3 screws
+          - listitem [ref=f4e22]:
+            - generic [ref=f4e23]: ESP32 modules
+          - listitem [ref=f4e27]:
+            - generic [ref=f4e28]: JST connectors
+        - paragraph [ref=f4e31]: ↑ the line is the reorder point
+      - paragraph [ref=f4e32]: Inventory management · Tier 1
+    - main [ref=f4e33]:
+      - generic [ref=f4e34]:
+        - heading "Create your account" [level=1] [ref=f4e35]
+        - paragraph [ref=f4e36]: Set up a stockroom and start tracking parts.
+        - generic [ref=f4e38]:
+          - generic [ref=f4e39]:
+            - generic [ref=f4e40]: Name
+            - textbox "Name" [ref=f4e41]:
+              - /placeholder: Alex Mercer
+          - generic [ref=f4e42]:
+            - generic [ref=f4e43]: Email
+            - textbox "Email" [ref=f4e44]:
+              - /placeholder: you@company.com
+          - generic [ref=f4e45]:
+            - generic [ref=f4e46]: Password
+            - textbox "Password" [ref=f4e47]:
+              - /placeholder: ••••••••
+            - paragraph [ref=f4e48]: At least 8 characters, with a letter and a number.
+          - button "Create account" [ref=f4e49]
+        - paragraph [ref=f4e50]:
+          - text: Already have an account?
+          - link "Log in" [ref=f4e51] [cursor=pointer]:
+            - /url: /login
+  - status

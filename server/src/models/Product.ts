@@ -7,6 +7,11 @@ export interface IProduct {
   quantity: number;
   category: string;
   lowStockThreshold: number;
+  /** Physical attributes used by the shipping engine — see shipping.service.ts. */
+  weightKg: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
   userId: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -54,6 +59,37 @@ const productSchema = new Schema<IProduct, ProductModel>(
         message: 'Low stock threshold must be a whole number',
       },
     },
+    // Defaults keep every pre-Tier-3 product create (including existing tests)
+    // working unchanged — a part with no known dimensions ships as a small,
+    // half-kilo parcel rather than failing validation.
+    weightKg: {
+      type: Number,
+      required: true,
+      default: 0.5,
+      min: [0.001, 'Weight must be greater than 0'],
+      max: [10_000, 'Weight must be at most 10,000 kg'],
+    },
+    lengthCm: {
+      type: Number,
+      required: true,
+      default: 10,
+      min: [0.1, 'Length must be greater than 0'],
+      max: [1_000, 'Length must be at most 1,000 cm'],
+    },
+    widthCm: {
+      type: Number,
+      required: true,
+      default: 10,
+      min: [0.1, 'Width must be greater than 0'],
+      max: [1_000, 'Width must be at most 1,000 cm'],
+    },
+    heightCm: {
+      type: Number,
+      required: true,
+      default: 10,
+      min: [0.1, 'Height must be greater than 0'],
+      max: [1_000, 'Height must be at most 1,000 cm'],
+    },
     userId: {
       type: Schema.Types.ObjectId,
       ref: 'User',
@@ -91,6 +127,10 @@ export interface PublicProduct {
   quantity: number;
   category: string;
   lowStockThreshold: number;
+  weightKg: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -103,6 +143,10 @@ export function toPublicProduct(product: ProductDocument): PublicProduct {
     quantity: product.quantity,
     category: product.category,
     lowStockThreshold: product.lowStockThreshold,
+    weightKg: product.weightKg,
+    lengthCm: product.lengthCm,
+    widthCm: product.widthCm,
+    heightCm: product.heightCm,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
   };

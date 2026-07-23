@@ -13,6 +13,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
+  /** Origin pincode the shipping engine calculates distance/zone from. */
+  WAREHOUSE_PINCODE: z
+    .string()
+    .regex(/^[1-9][0-9]{5}$/, 'WAREHOUSE_PINCODE must be a 6-digit Indian pincode')
+    .default('110001'),
 });
 
 export type Env = z.infer<typeof envSchema>;

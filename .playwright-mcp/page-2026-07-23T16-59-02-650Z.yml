@@ -1,0 +1,37 @@
+- generic [ref=f4e2]:
+  - generic [ref=f4e52]:
+    - banner [ref=f4e53]:
+      - generic [ref=f4e54]:
+        - generic [ref=f4e62]:
+          - paragraph [ref=f4e63]: Stockroom
+          - paragraph [ref=f4e64]: Inventory management
+        - navigation "Primary" [ref=f4e65]:
+          - link "Stock" [ref=f4e66] [cursor=pointer]:
+            - /url: /dashboard
+          - link "Orders" [ref=f4e67] [cursor=pointer]:
+            - /url: /orders
+          - link "Shipping" [ref=f4e68] [cursor=pointer]:
+            - /url: /shipping
+        - generic [ref=f4e69]:
+          - generic [ref=f4e70]:
+            - generic [ref=f4e71]: ST
+            - generic [ref=f4e72]:
+              - paragraph [ref=f4e73]: Shipping Tester
+              - paragraph [ref=f4e74]: shipping@forus.dev
+          - button "Log out" [ref=f4e75]
+    - main [ref=f4e76]:
+      - generic [ref=f4e77]:
+        - generic [ref=f4e78]:
+          - heading "Stock on hand" [level=1] [ref=f4e79]
+          - paragraph [ref=f4e80]: 0 parts in the catalogue
+        - generic [ref=f4e81]:
+          - searchbox "Search products by name or SKU" [ref=f4e83]
+          - combobox "Filter by category" [ref=f4e84] [cursor=pointer]:
+            - option "All categories" [selected]
+          - button "Needs reorder" [ref=f4e85]
+          - button "Add product" [ref=f4e87]
+        - generic [ref=f4e90]:
+          - heading "The stockroom is empty" [level=2] [ref=f4e94]
+          - paragraph [ref=f4e95]: Add your first part to start tracking quantities and reorder points.
+          - button "Add your first product" [ref=f4e96]
+  - status

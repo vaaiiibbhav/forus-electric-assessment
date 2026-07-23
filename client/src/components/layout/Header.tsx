@@ -14,6 +14,7 @@ function initials(name: string): string {
 const NAV = [
   { to: '/dashboard', label: 'Stock' },
   { to: '/orders', label: 'Orders' },
+  { to: '/shipping', label: 'Shipping' },
 ];
 
 export function Header() {

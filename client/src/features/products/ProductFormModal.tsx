@@ -20,14 +20,24 @@ interface FormValues {
   quantity: string;
   category: string;
   lowStockThreshold: string;
+  weightKg: string;
+  lengthCm: string;
+  widthCm: string;
+  heightCm: string;
 }
 
+// Matches the server's Product schema defaults, so an unedited "Add product"
+// submission produces the same values the server would have defaulted to.
 const EMPTY: FormValues = {
   sku: '',
   name: '',
   quantity: '',
   category: '',
   lowStockThreshold: '10',
+  weightKg: '0.5',
+  lengthCm: '10',
+  widthCm: '10',
+  heightCm: '10',
 };
 
 function toFormValues(product: Product | null): FormValues {
@@ -39,7 +49,20 @@ function toFormValues(product: Product | null): FormValues {
     quantity: String(product.quantity),
     category: product.category,
     lowStockThreshold: String(product.lowStockThreshold),
+    weightKg: String(product.weightKg),
+    lengthCm: String(product.lengthCm),
+    widthCm: String(product.widthCm),
+    heightCm: String(product.heightCm),
   };
+}
+
+/** A positive-number field shared by weight and the three dimensions. */
+function validatePositive(raw: string, label: string): string | undefined {
+  const value = Number(raw);
+  if (raw.trim() === '') return `${label} is required`;
+  if (Number.isNaN(value)) return `${label} must be a number`;
+  if (value <= 0) return `${label} must be greater than 0`;
+  return undefined;
 }
 
 /**
@@ -71,6 +94,18 @@ function validate(values: FormValues): Record<string, string> {
   } else if (threshold < 0) {
     errors.lowStockThreshold = 'Reorder point cannot be negative';
   }
+
+  const weightError = validatePositive(values.weightKg, 'Weight');
+  if (weightError) errors.weightKg = weightError;
+
+  const lengthError = validatePositive(values.lengthCm, 'Length');
+  if (lengthError) errors.lengthCm = lengthError;
+
+  const widthError = validatePositive(values.widthCm, 'Width');
+  if (widthError) errors.widthCm = widthError;
+
+  const heightError = validatePositive(values.heightCm, 'Height');
+  if (heightError) errors.heightCm = heightError;
 
   return errors;
 }
@@ -121,6 +156,10 @@ export function ProductFormModal({ open, product, onClose, onSubmit }: ProductFo
         category: values.category.trim(),
         quantity: Number(values.quantity),
         lowStockThreshold: Number(values.lowStockThreshold),
+        weightKg: Number(values.weightKg),
+        lengthCm: Number(values.lengthCm),
+        widthCm: Number(values.widthCm),
+        heightCm: Number(values.heightCm),
       });
       onClose();
     } catch (caught) {
@@ -220,6 +259,61 @@ export function ProductFormModal({ open, product, onClose, onSubmit }: ProductFo
             error={errors.lowStockThreshold}
             hint="Flagged for reorder at or below this level."
           />
+        </div>
+
+        <div className="border-t border-rule pt-4">
+          <p className="eyebrow mb-3">Shipping details</p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <InputField
+              label="Weight (kg)"
+              name="weightKg"
+              type="number"
+              min={0}
+              step="any"
+              mono
+              inputMode="decimal"
+              value={values.weightKg}
+              onChange={setField('weightKg')}
+              error={errors.weightKg}
+            />
+            <InputField
+              label="Length (cm)"
+              name="lengthCm"
+              type="number"
+              min={0}
+              step="any"
+              mono
+              inputMode="decimal"
+              value={values.lengthCm}
+              onChange={setField('lengthCm')}
+              error={errors.lengthCm}
+            />
+            <InputField
+              label="Width (cm)"
+              name="widthCm"
+              type="number"
+              min={0}
+              step="any"
+              mono
+              inputMode="decimal"
+              value={values.widthCm}
+              onChange={setField('widthCm')}
+              error={errors.widthCm}
+            />
+            <InputField
+              label="Height (cm)"
+              name="heightCm"
+              type="number"
+              min={0}
+              step="any"
+              mono
+              inputMode="decimal"
+              value={values.heightCm}
+              onChange={setField('heightCm')}
+              error={errors.heightCm}
+            />
+          </div>
+          <p className="mt-2 text-xs text-ink-400">Used to estimate shipping cost and vehicle assignment.</p>
         </div>
       </form>
     </Modal>

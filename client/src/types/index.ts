@@ -12,17 +12,26 @@ export interface Product {
   quantity: number;
   category: string;
   lowStockThreshold: number;
+  /** Physical attributes used by the shipping estimator. */
+  weightKg: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
   createdAt: string;
   updatedAt: string;
 }
 
-/** Payload for creating a product. `lowStockThreshold` defaults to 10 server-side. */
+/** Payload for creating a product. `lowStockThreshold` etc. default server-side. */
 export interface ProductInput {
   sku: string;
   name: string;
   quantity: number;
   category: string;
   lowStockThreshold: number;
+  weightKg: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
 }
 
 export type ProductUpdate = Partial<ProductInput>;
@@ -86,6 +95,61 @@ export interface AuditLogEntry {
 export interface OrderLineInput {
   sku: string;
   quantity: number;
+}
+
+export type ZoneCode = 'A' | 'B' | 'C';
+
+export interface ShipmentLine {
+  sku: string;
+  productName: string;
+  quantity: number;
+  actualWeightKg: number;
+  volumetricWeightKg: number;
+  volumeM3: number;
+}
+
+export interface VehicleAssignment {
+  vehicleType: string;
+  vehicleLabel: string;
+  count: number;
+  weightKgPerVehicle: number;
+  volumeM3PerVehicle: number;
+  baseCost: number;
+  distanceCost: number;
+  weightSurcharge: number;
+  subtotal: number;
+}
+
+export interface ShippingCandidate {
+  vehicleType: string;
+  vehicleLabel: string;
+  strategy: 'single' | 'split';
+  count: number;
+  totalCost: number;
+}
+
+export interface ShippingQuote {
+  orderId: string;
+  destinationPincode: string;
+  originPincode: string;
+  zone: ZoneCode;
+  zoneLabel: string;
+  distanceKm: number;
+  lines: ShipmentLine[];
+  totalActualWeightKg: number;
+  totalVolumetricWeightKg: number;
+  billableWeightKg: number;
+  totalVolumeM3: number;
+  strategy: 'single' | 'split';
+  vehicles: VehicleAssignment[];
+  totalCost: number;
+  candidatesConsidered: ShippingCandidate[];
+  breakdown: string[];
+}
+
+export interface ShippingQuoteInput {
+  orderId: string;
+  destinationPincode: string;
 }
 
 export interface AuthPayload {

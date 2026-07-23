@@ -8,6 +8,8 @@ import { AuditLog } from '../../models/AuditLog.js';
 import { Order } from '../../models/Order.js';
 import { Product } from '../../models/Product.js';
 import { User } from '../../models/User.js';
+import { VehicleRate } from '../../models/VehicleRate.js';
+import { Zone } from '../../models/Zone.js';
 
 /**
  * Boots an in-memory MongoDB for the calling suite and wipes data between

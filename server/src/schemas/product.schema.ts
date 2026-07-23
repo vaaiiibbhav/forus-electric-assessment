@@ -16,6 +16,18 @@ const lowStockThreshold = z
   .min(0, 'Low stock threshold cannot be negative')
   .max(1_000_000, 'Low stock threshold must be at most 1,000,000');
 
+/** Physical attributes feeding the shipping engine's volumetric-weight formula. */
+const weightKg = z
+  .number({ error: 'Weight must be a number' })
+  .positive('Weight must be greater than 0')
+  .max(10_000, 'Weight must be at most 10,000 kg');
+
+const dimensionCm = (label: string) =>
+  z
+    .number({ error: `${label} must be a number` })
+    .positive(`${label} must be greater than 0`)
+    .max(1_000, `${label} must be at most 1,000 cm`);
+
 /**
  * Field definitions with no defaults applied. `.partial()` does *not* strip a
  * `.default()`, so a shared base schema would make every PUT silently reset
@@ -40,12 +52,20 @@ const productFields = {
     .min(1, 'Category is required')
     .max(60, 'Category must be at most 60 characters'),
   lowStockThreshold,
+  weightKg,
+  lengthCm: dimensionCm('Length'),
+  widthCm: dimensionCm('Width'),
+  heightCm: dimensionCm('Height'),
 };
 
 export const createProductSchema = z.object({
   body: z.object({
     ...productFields,
     lowStockThreshold: lowStockThreshold.default(10),
+    weightKg: weightKg.default(0.5),
+    lengthCm: dimensionCm('Length').default(10),
+    widthCm: dimensionCm('Width').default(10),
+    heightCm: dimensionCm('Height').default(10),
   }),
 });
 
